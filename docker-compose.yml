@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  herston-tracker:
+    image: herston-tracker:latest
+    container_name: herston-tracker
+    restart: unless-stopped
+    ports:
+      - "3009:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-change-this-secret-herston2026}
+
