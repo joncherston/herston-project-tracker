@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive brain model</title>
+<meta name="claude:search" content="An interactive 3D model of the human brain for psychology students. Rotate it, colour it by hemisphere, lobe, gyrus, function or network, pull it apart or cut it at the midline to see the deep structures, and select any part to read what it does, what happens when it is damaged and which medications act there. Also shows circuits such as the HPA axis, reward and dopamine pathways, and has a quiz mode. A neuroanatomy atlas and brain anatomy teaching tool.">
+<meta name="description" content="Interactive 3D human brain for introductory psychology: lobes, gyri, deep structures, circuits, networks and medications.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#side">Skip to the list of brain parts</a>
+
+<div class="app" id="app" data-sheet="details">
+
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c-3.2-2-8.2-.6-9.4 3.2C3.4 9.6 2.6 14 5 16.6c-1.2 3.6 1.2 7.4 5 7.6 1.2 2.6 4.4 3.4 6 1.4V5z" fill="currentColor" opacity=".55"/><path d="M16 5c3.2-2 8.2-.6 9.4 3.2 3.2 1.4 4 5.8 1.600 8.400 1.200 3.600-1.200 7.400-5 7.600-1.200 2.600-4.400 3.400-6 1.400V5z" fill="currentColor"/></svg>
+      <h1>Interactive brain model</h1>
+    </div>
+
+    <div class="search" role="search">
+      <label class="visually-hidden" for="search">Search parts, systems and medications</label>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Search: amygdala, reward, SSRIs..." aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+    </div>
+
+    <div class="bar-actions">
+      <button type="button" class="btn" id="btn-labels" aria-pressed="false" title="Show or hide names on the model (L)">Labels</button>
+      <button type="button" class="btn" id="btn-theme" title="Switch between light and dark">Light</button>
+      <button type="button" class="btn" id="btn-full" title="Full screen">Full screen</button>
+      <button type="button" class="btn" id="btn-help">Help</button>
+    </div>
+  </header>
+
+  <nav class="side" id="side" aria-label="Browse">
+    <div class="tabs" role="tablist" aria-label="Browse by">
+      <button type="button" role="tab" id="tab-parts" aria-controls="panel-parts" aria-selected="true">Parts</button>
+      <button type="button" role="tab" id="tab-systems" aria-controls="panel-systems" aria-selected="false" tabindex="-1">Systems</button>
+      <button type="button" role="tab" id="tab-drugs" aria-controls="panel-drugs" aria-selected="false" tabindex="-1">Medications</button>
+      <button type="button" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">Quiz</button>
+    </div>
+    <div class="tabpanel" role="tabpanel" id="panel-parts" aria-labelledby="tab-parts"></div>
+    <div class="tabpanel" role="tabpanel" id="panel-systems" aria-labelledby="tab-systems" hidden></div>
+    <div class="tabpanel" role="tabpanel" id="panel-drugs" aria-labelledby="tab-drugs" hidden></div>
+    <div class="tabpanel" role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden></div>
+  </nav>
+
+  <main class="stage" id="stage">
+    <canvas id="scene" tabindex="0" aria-label="3D model of the brain. Drag to rotate, scroll to zoom, click a part to select it. With the keyboard: arrow keys rotate, plus and minus zoom. Every part is also listed under Browse."></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+    <div class="tip" id="tip" role="status" hidden></div>
+    <div class="load" id="load">Building the model...</div>
+
+    <div class="tools tools-top">
+      <div class="seg" role="group" aria-label="Colour the surface by" id="seg-map">
+        <span class="seg-label">Colour by</span>
+        <button type="button" data-map="whole" aria-pressed="true">Plain</button>
+        <button type="button" data-map="hemi" aria-pressed="false">Hemispheres</button>
+        <button type="button" data-map="lobes" aria-pressed="false">Lobes</button>
+        <button type="button" data-map="gyri" aria-pressed="false">Gyri</button>
+        <button type="button" data-map="function" aria-pressed="false">Function</button>
+        <button type="button" data-map="networks" aria-pressed="false">Networks</button>
+      </div>
+      <div class="seg" role="group" aria-label="Show" id="seg-view">
+        <span class="seg-label">Show</span>
+        <button type="button" data-view="solid" aria-pressed="true">Surface</button>
+        <button type="button" data-view="glass" aria-pressed="false">Glass brain</button>
+        <button type="button" data-view="cut" aria-pressed="false">Midline cut</button>
+        <button type="button" data-view="deep" aria-pressed="false">Inside only</button>
+      </div>
+    </div>
+
+    <div class="legend" id="legend" hidden></div>
+
+    <div class="tools tools-bottom">
+      <div class="slider">
+        <label for="expand">Pull apart</label>
+        <input id="expand" type="range" min="0" max="100" value="0" step="1">
+        <output id="expand-out" for="expand">0%</output>
+      </div>
+      <div class="cam" role="group" aria-label="Camera">
+        <button type="button" data-cam="left" title="View from the left">Left</button>
+        <button type="button" data-cam="right" title="View from the right">Right</button>
+        <button type="button" data-cam="front" title="View from the front">Front</button>
+        <button type="button" data-cam="back" title="View from the back">Back</button>
+        <button type="button" data-cam="top" title="View from above">Top</button>
+        <button type="button" data-cam="bottom" title="View from below">Bottom</button>
+        <button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+        <button type="button" data-cam="reset" title="Put everything back">Reset</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="sheet-switch" role="group" aria-label="Panel">
+    <button type="button" data-sheet="details" aria-pressed="true">Details</button>
+    <button type="button" data-sheet="browse" aria-pressed="false">Browse</button>
+  </div>
+
+  <aside class="info" id="info" aria-label="Details" aria-live="polite"></aside>
+</div>
+
+<dialog class="modal" id="help" aria-labelledby="help-title">
+  <form method="dialog" class="modal-body">
+    <h2 id="help-title">How to use the model</h2>
+    <div class="help-grid">
+      <section>
+        <h3>Move around</h3>
+        <ul>
+          <li><b>Drag</b> to rotate. <b>Scroll or pinch</b> to zoom.</li>
+          <li><b>Right-drag</b>, <b>Shift-drag</b> or <b>two fingers</b> to slide the model.</li>
+          <li><b>Click a part</b> to select it. Click empty space to clear.</li>
+          <li>Keyboard: arrow keys rotate, <kbd>+</kbd> and <kbd>&minus;</kbd> zoom, <kbd>L</kbd> toggles labels, <kbd>/</kbd> jumps to search, <kbd>Esc</kbd> clears the selection.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Take it apart</h3>
+        <ul>
+          <li><b>Colour by</b> sets how finely the surface is divided: whole brain, hemispheres, lobes, individual gyri, functional areas or large-scale networks.</li>
+          <li><b>Show</b> chooses how deep you look: the surface, a glass brain, a cut down the middle, or only the inner structures.</li>
+          <li><b>Pull apart</b> separates the pieces at the level you chose.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Learn</h3>
+        <ul>
+          <li><b>Parts</b> lists every structure. <b>Systems</b> shows circuits such as the stress response and the dopamine pathways, with animated arrows.</li>
+          <li><b>Medications</b> highlights where each class of drug acts.</li>
+          <li><b>Quiz</b> tests you by asking you to find or name parts.</li>
+          <li><b>Copy link</b> in the details panel gives an address that opens straight to that part.</li>
+        </ul>
+      </section>
+    </div>
+    <h3>About the model</h3>
+    <p>The cortex is the FreeSurfer average surface (fsaverage6) with the Desikan-Killiany gyral atlas and the Yeo 2011 seven-network atlas. Deep structures come from FreeSurfer segmentations of the MNI152 template and from the MASSP 2.0 atlas (Bazin, Alkemade, Miletic and Forstmann, CC BY 4.0), obtained through TemplateFlow. The pituitary, pineal gland, mammillary bodies, locus coeruleus, reticular formation and olfactory bulbs are simplified shapes placed at their known locations. Pathway arrows are schematic.</p>
+    <p class="fine">This is a teaching tool. Descriptions are simplified for an introductory course, and the medication notes are not medical advice. Drugs act on receptors spread throughout the brain and body rather than on a single spot.</p>
+    <div class="modal-actions"><button class="btn btn-primary" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="data/brain-data.js"></script>
+<script src="content-structures.js"></script>
+<script src="content-systems.js"></script>
+<script src="viewer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+INTERACTIVE BRAIN MODEL - DATA AND SOFTWARE CREDITS
+====================================================
+
+The 3D shapes in data/brain-data.js are modified, simplified versions of the
+sources below (decimated, smoothed, re-coloured, some regions split or merged).
+They are not the original data and must not be presented as such. The build
+script that produced them is tools/build_brain_data.py.
+
+1. Cortical surface, gyral atlas and network atlas (FreeSurfer)
+   - fsaverage6 pial surface and sulcal depth, FreeSurfer average subject.
+   - Desikan-Killiany atlas. Desikan RS et al. (2006) NeuroImage 31(3):968-980.
+     https://doi.org/10.1016/j.neuroimage.2006.01.021
+   - Yeo 2011 seven-network atlas. Yeo BTT, Krienen FM et al. (2011)
+     J Neurophysiol 106(3):1125-1165. https://doi.org/10.1152/jn.00338.2011
+   Licence: FreeSurfer Software License Agreement v1.0. Part B applies to this
+   copy and to copies you pass on. Full text: FreeSurfer-LICENSE.txt
+
+2. Deep structures, cerebellum, brainstem and ventricles
+   - FreeSurfer segmentations (aseg, brainstem) of the MNI152NLin2009cAsym
+     template. Fonov VS et al. (2011) NeuroImage 54(1):313-327.
+   Licence: MNI (see MNI152-LICENSE.txt) and FreeSurfer (as above).
+
+3. Small subcortical nuclei
+   - MASSP 2.0 atlas. Bazin P-L, Alkemade A, Miletic S, Forstmann BU.
+     https://doi.org/10.21942/uva.27291963.v2
+     Method: Bazin P-L et al. (2020) eLife 9:e59430.
+   Licence: Creative Commons Attribution 4.0 International (CC BY 4.0),
+   https://creativecommons.org/licenses/by/4.0/  Changes were made (meshes
+   built from the label volumes, smoothed and simplified).
+
+   All of the above were obtained through TemplateFlow. Ciric R et al. (2022)
+   Nature Methods 19:1568-1571. https://www.templateflow.org
+
+4. Simplified shapes
+   The pituitary gland, pineal gland, mammillary bodies, locus coeruleus,
+   reticular formation, olfactory bulbs and tracts, and the eye, ear, nose and
+   adrenal markers are schematic shapes drawn by the build script and viewer at
+   approximate anatomical locations. Pathway arrows are schematic.
+
+5. Software
+   three.js r160, MIT licence. See three.js-LICENSE.txt
+
+The teaching text (content-structures.js, content-systems.js) is a simplified
+summary for introductory psychology. It is not medical advice.
